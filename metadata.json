@@ -1,0 +1,6 @@
+{
+  "name": "HaloCast",
+  "description": "High-quality screen recorder with floating facecam bubble, audio controls, local storage, and cloud sharing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

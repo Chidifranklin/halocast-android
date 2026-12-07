@@ -1,0 +1,79 @@
+<resources>
+    <string name="app_name">HaloCast</string>
+    <string name="app_tagline">Screen &amp; Facecam Studio</string>
+
+    <!-- Navigation -->
+    <string name="nav_studio">Studio</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Auth -->
+    <string name="auth_headline">Record your screen.\nPut your face in the frame.</string>
+    <string name="auth_subtitle">Capture crisp HD walkthroughs with a floating facecam bubble, pro mic controls, local saves, and instant cloud links.</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="auth_sign_out">Sign out</string>
+    <string name="auth_feature_facecam">Draggable circular facecam overlay</string>
+    <string name="auth_feature_audio">Live mic meter &amp; voice isolation</string>
+    <string name="auth_feature_cloud">Save locally or sync &amp; share via link</string>
+
+    <!-- Studio / Record -->
+    <string name="studio_ready">Ready to record</string>
+    <string name="studio_recording">Recording live</string>
+    <string name="studio_paused">Recording paused</string>
+    <string name="studio_start_recording">Start Recording</string>
+    <string name="studio_stop_recording">Stop</string>
+    <string name="studio_pause_recording">Pause</string>
+    <string name="studio_resume_recording">Resume</string>
+    <string name="studio_facecam_title">Facecam Bubble</string>
+    <string name="studio_webcam_bg_title">Webcam Background</string>
+    <string name="studio_audio_title">Audio Mixer</string>
+    <string name="studio_destination_title">Save Destination</string>
+    <string name="studio_quality_title">Capture Specs</string>
+    <string name="studio_destination_local">Device Storage</string>
+    <string name="studio_destination_cloud">Device + Cloud</string>
+    <string name="studio_overlay_prompt">Enable Floating Bubble</string>
+    <string name="studio_overlay_granted">Floating Overlay Active</string>
+    <string name="studio_grant_camera">Enable Camera</string>
+    <string name="studio_grant_mic">Enable Mic</string>
+    <string name="studio_flip_camera">Flip camera</string>
+    <string name="studio_mute_mic">Mute microphone</string>
+    <string name="studio_unmute_mic">Unmute microphone</string>
+
+    <!-- Library -->
+    <string name="library_title">Your Casts</string>
+    <string name="library_search_hint">Search recordings…</string>
+    <string name="library_filter_all">All</string>
+    <string name="library_filter_cloud">Cloud</string>
+    <string name="library_filter_local">Local</string>
+    <string name="library_filter_shared">Shared</string>
+    <string name="library_empty_title">No recordings yet</string>
+    <string name="library_empty_subtitle">Hit Record in Studio to capture your first walkthrough with facecam and voice.</string>
+    <string name="library_open_shared">Open Shared Link</string>
+    <string name="library_open_shared_hint">Paste Share Code or Link</string>
+
+    <!-- Detail & Sharing -->
+    <string name="detail_back">Back</string>
+    <string name="detail_share_video">Share File</string>
+    <string name="detail_copy_link">Copy Link</string>
+    <string name="detail_save_cloud">Save to Cloud</string>
+    <string name="detail_download_cloud">Load from Cloud</string>
+    <string name="detail_delete">Delete</string>
+    <string name="detail_share_link_label">Shareable Cloud Link</string>
+    <string name="detail_title_label">Recording Title</string>
+    <string name="detail_notes_label">Summary &amp; Notes</string>
+    <string name="detail_save_changes">Save Details</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Studio Settings</string>
+    <string name="settings_permissions_title">Device Permissions</string>
+    <string name="settings_defaults_title">Recording Defaults</string>
+    <string name="settings_account_title">Cloud Account</string>
+
+    <!-- Notification -->
+    <string name="notification_channel_name">Screen Recording</string>
+    <string name="notification_standby_title">HaloCast ready to record</string>
+    <string name="notification_standby_text">Navigate to any screen, then tap REC or Start Recording</string>
+    <string name="notification_recording_title">HaloCast is recording</string>
+    <string name="notification_paused_title">HaloCast recording paused</string>
+    <string name="notification_recording_text">Controls stay hidden from video • Double-tap bubble or use actions here</string>
+</resources>

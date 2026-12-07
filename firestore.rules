@@ -1,0 +1,304 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidAudioMode(mode) {
+      return mode in ['STUDIO_MIC', 'VOICE_ISOLATION', 'MUTED'];
+    }
+
+    function isValidResolution(res) {
+      return res in ['HD_720P', 'FHD_1080P', 'NATIVE'];
+    }
+
+    function isValidFacecamSize(size) {
+      return size in ['SMALL', 'MEDIUM', 'LARGE'];
+    }
+
+    function isValidDestination(dest) {
+      return dest in ['LOCAL', 'CLOUD'];
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             isValidResolution(data.defaultResolution) &&
+             data.defaultFps is int && data.defaultFps in [30, 60] &&
+             data.defaultBitrateMbps is int && data.defaultBitrateMbps in [8, 12, 20] &&
+             isValidAudioMode(data.defaultAudioMode) &&
+             data.defaultFacecamEnabled is bool &&
+             isValidFacecamSize(data.defaultFacecamSize) &&
+             data.defaultCountdownSec is int && data.defaultCountdownSec in [0, 3, 5] &&
+             isValidDestination(data.defaultDestination) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRecording(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000)) &&
+             data.durationMs is int && data.durationMs >= 0 && data.durationMs <= 86400000 &&
+             data.fileSizeBytes is int && data.fileSizeBytes >= 0 && data.fileSizeBytes <= 10737418240 &&
+             data.width is int && data.width >= 1 && data.width <= 4320 &&
+             data.height is int && data.height >= 1 && data.height <= 4320 &&
+             data.fps is int && data.fps >= 1 && data.fps <= 120 &&
+             isValidAudioMode(data.audioMode) &&
+             data.facecamEnabled is bool &&
+             isValidDestination(data.storageMode) &&
+             data.cloudSynced is bool &&
+             data.cloudVideoStored is bool &&
+             data.chunkCount is int && data.chunkCount >= 0 && data.chunkCount <= 30 &&
+             (!('localUri' in data) || (data.localUri is string && data.localUri.size() <= 500)) &&
+             (!('thumbnailBase64' in data) || (data.thumbnailBase64 is string && data.thumbnailBase64.size() <= 150000)) &&
+             data.shareEnabled is bool &&
+             (!('shareId' in data) || (data.shareId is string && data.shareId.size() <= 64 && isValidId(data.shareId))) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUserVideoChunk(data, expectedUserId) {
+      return data.userId == expectedUserId &&
+             data.chunkIndex is int && data.chunkIndex >= 0 && data.chunkIndex < 30 &&
+             data.dataBase64 is string && data.dataBase64.size() >= 1 && data.dataBase64.size() <= 750000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidSharedRecording(data) {
+      return data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80 &&
+             data.recordingId is string && isValidId(data.recordingId) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000)) &&
+             data.durationMs is int && data.durationMs >= 0 && data.durationMs <= 86400000 &&
+             data.width is int && data.width >= 1 && data.width <= 4320 &&
+             data.height is int && data.height >= 1 && data.height <= 4320 &&
+             data.fps is int && data.fps >= 1 && data.fps <= 120 &&
+             isValidAudioMode(data.audioMode) &&
+             data.facecamEnabled is bool &&
+             data.cloudVideoStored is bool &&
+             data.chunkCount is int && data.chunkCount >= 0 && data.chunkCount <= 30 &&
+             (!('thumbnailBase64' in data) || (data.thumbnailBase64 is string && data.thumbnailBase64.size() <= 150000)) &&
+             data.viewCount is int && data.viewCount >= 0 && data.viewCount <= 100000000 &&
+             data.active is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSharedVideoChunk(data) {
+      return data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.chunkIndex is int && data.chunkIndex >= 0 && data.chunkIndex < 30 &&
+             data.dataBase64 is string && data.dataBase64.size() >= 1 && data.dataBase64.size() <= 750000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // --- 1. USER PROFILE & SETTINGS ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'defaultResolution', 'defaultFps',
+                         'defaultBitrateMbps', 'defaultAudioMode', 'defaultFacecamEnabled',
+                         'defaultFacecamSize', 'defaultCountdownSec', 'defaultDestination',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'email', 'photoUrl', 'defaultResolution',
+                         'defaultFps', 'defaultBitrateMbps', 'defaultAudioMode',
+                         'defaultFacecamEnabled', 'defaultFacecamSize', 'defaultCountdownSec',
+                         'defaultDestination', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'email', 'photoUrl', 'defaultResolution', 'defaultFps',
+                         'defaultBitrateMbps', 'defaultAudioMode', 'defaultFacecamEnabled',
+                         'defaultFacecamSize', 'defaultCountdownSec', 'defaultDestination',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // --- 2. USER RECORDINGS LIBRARY ---
+      match /recordings/{recordingId} {
+        allow get: if isOwner(userId) && isValidId(recordingId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(recordingId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'durationMs', 'fileSizeBytes', 'width', 'height',
+                           'fps', 'audioMode', 'facecamEnabled', 'storageMode', 'cloudSynced',
+                           'cloudVideoStored', 'chunkCount', 'shareEnabled', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'notes', 'durationMs', 'fileSizeBytes', 'width', 'height',
+                           'fps', 'audioMode', 'facecamEnabled', 'storageMode', 'cloudSynced',
+                           'cloudVideoStored', 'chunkCount', 'localUri', 'thumbnailBase64',
+                           'shareEnabled', 'shareId', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidRecording(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(recordingId) &&
+                         isValidRecording(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action: Edit metadata (title, notes)
+                           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'notes', 'updatedAt']) ||
+                           // Action: Update cloud sync status / chunks / thumbnail / localUri
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'storageMode', 'cloudSynced', 'cloudVideoStored', 'chunkCount',
+                             'localUri', 'thumbnailBase64', 'updatedAt'
+                           ]) ||
+                           // Action: Update sharing state
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'shareEnabled', 'shareId', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(recordingId);
+
+        // --- 3. USER CLOUD VIDEO CHUNKS ---
+        match /chunks/{chunkId} {
+          allow get: if isOwner(userId) && isValidId(recordingId) && isValidId(chunkId);
+          allow list: if isOwner(userId);
+
+          allow create: if isOwner(userId) &&
+                           isValidId(recordingId) &&
+                           isValidId(chunkId) &&
+                           incoming().keys().hasAll(['userId', 'chunkIndex', 'dataBase64', 'createdAt']) &&
+                           incoming().keys().hasOnly(['userId', 'chunkIndex', 'dataBase64', 'createdAt']) &&
+                           isValidUserVideoChunk(incoming(), request.auth.uid) &&
+                           exists(/databases/$(database)/documents/users/$(userId)/recordings/$(recordingId));
+
+          allow update: if false;
+          allow delete: if isOwner(userId) && isValidId(recordingId) && isValidId(chunkId);
+        }
+      }
+    }
+
+    // --- 4. SHARED RECORDINGS ---
+    match /shared_recordings/{shareId} {
+      allow get: if isSignedIn() &&
+                    isValidId(shareId) &&
+                    (existing().active == true || existing().ownerId == request.auth.uid);
+
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isSignedIn() &&
+                       isValidId(shareId) &&
+                       incoming().ownerId == request.auth.uid &&
+                       incoming().viewCount == 0 &&
+                       incoming().keys().hasAll([
+                         'ownerId', 'ownerName', 'recordingId', 'title', 'durationMs',
+                         'width', 'height', 'fps', 'audioMode', 'facecamEnabled',
+                         'cloudVideoStored', 'chunkCount', 'viewCount', 'active',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'ownerId', 'ownerName', 'recordingId', 'title', 'notes', 'durationMs',
+                         'width', 'height', 'fps', 'audioMode', 'facecamEnabled',
+                         'cloudVideoStored', 'chunkCount', 'thumbnailBase64', 'viewCount',
+                         'active', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidSharedRecording(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(shareId) &&
+                       isValidSharedRecording(incoming()) &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().recordingId == existing().recordingId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action 1: Owner updates shared metadata or toggles active status
+                         (
+                           existing().ownerId == request.auth.uid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'ownerName', 'title', 'notes', 'cloudVideoStored', 'chunkCount',
+                             'thumbnailBase64', 'active', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 2: Authenticated viewer increments viewCount by 1 on an active share
+                         (
+                           existing().active == true &&
+                           incoming().viewCount == existing().viewCount + 1 &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['viewCount', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if isSignedIn() &&
+                       isValidId(shareId) &&
+                       existing().ownerId == request.auth.uid;
+
+      // --- 5. SHARED VIDEO CHUNKS ---
+      match /chunks/{chunkId} {
+        allow get: if isSignedIn() &&
+                      isValidId(shareId) &&
+                      isValidId(chunkId) &&
+                      (
+                        existing().ownerId == request.auth.uid ||
+                        get(/databases/$(database)/documents/shared_recordings/$(shareId)).data.active == true
+                      );
+
+        allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+        allow create: if isSignedIn() &&
+                         isValidId(shareId) &&
+                         isValidId(chunkId) &&
+                         incoming().ownerId == request.auth.uid &&
+                         incoming().keys().hasAll(['ownerId', 'chunkIndex', 'dataBase64', 'createdAt']) &&
+                         incoming().keys().hasOnly(['ownerId', 'chunkIndex', 'dataBase64', 'createdAt']) &&
+                         isValidSharedVideoChunk(incoming()) &&
+                         exists(/databases/$(database)/documents/shared_recordings/$(shareId)) &&
+                         get(/databases/$(database)/documents/shared_recordings/$(shareId)).data.ownerId == request.auth.uid;
+
+        allow update: if false;
+
+        allow delete: if isSignedIn() &&
+                         isValidId(shareId) &&
+                         isValidId(chunkId) &&
+                         existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}

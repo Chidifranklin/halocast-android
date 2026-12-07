@@ -1,0 +1,371 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Studio user profile and default screen recorder settings",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown on shared recordings"
+        },
+        "email": {
+          "type": "string",
+          "description": "Private user email address (owner-only access)"
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional profile avatar URL"
+        },
+        "defaultResolution": {
+          "type": "string",
+          "enum": ["HD_720P", "FHD_1080P", "NATIVE"],
+          "description": "Default capture resolution preset"
+        },
+        "defaultFps": {
+          "type": "integer",
+          "enum": [30, 60],
+          "description": "Default video capture frame rate"
+        },
+        "defaultBitrateMbps": {
+          "type": "integer",
+          "enum": [8, 12, 20],
+          "description": "Default video bitrate in Mbps"
+        },
+        "defaultAudioMode": {
+          "type": "string",
+          "enum": ["STUDIO_MIC", "VOICE_ISOLATION", "MUTED"],
+          "description": "Default audio recording source"
+        },
+        "defaultFacecamEnabled": {
+          "type": "boolean",
+          "description": "Whether circular facecam bubble is enabled by default"
+        },
+        "defaultFacecamSize": {
+          "type": "string",
+          "enum": ["SMALL", "MEDIUM", "LARGE"],
+          "description": "Default facecam bubble size"
+        },
+        "defaultCountdownSec": {
+          "type": "integer",
+          "enum": [0, 3, 5],
+          "description": "Pre-recording countdown in seconds"
+        },
+        "defaultDestination": {
+          "type": "string",
+          "enum": ["LOCAL", "CLOUD"],
+          "description": "Default save destination mode"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "defaultResolution",
+        "defaultFps",
+        "defaultBitrateMbps",
+        "defaultAudioMode",
+        "defaultFacecamEnabled",
+        "defaultFacecamSize",
+        "defaultCountdownSec",
+        "defaultDestination",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Recording": {
+      "title": "Recording",
+      "description": "Metadata and cloud sync state for a captured screen recording",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner UID matching parent path"
+        },
+        "title": {
+          "type": "string",
+          "description": "Editable title of the recording"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional summary notes or callout description"
+        },
+        "durationMs": {
+          "type": "integer",
+          "description": "Recording duration in milliseconds"
+        },
+        "fileSizeBytes": {
+          "type": "integer",
+          "description": "Video file size in bytes"
+        },
+        "width": {
+          "type": "integer",
+          "description": "Video frame width in pixels"
+        },
+        "height": {
+          "type": "integer",
+          "description": "Video frame height in pixels"
+        },
+        "fps": {
+          "type": "integer",
+          "description": "Captured frames per second"
+        },
+        "audioMode": {
+          "type": "string",
+          "enum": ["STUDIO_MIC", "VOICE_ISOLATION", "MUTED"],
+          "description": "Audio mode used during capture"
+        },
+        "facecamEnabled": {
+          "type": "boolean",
+          "description": "Whether facecam bubble was active"
+        },
+        "storageMode": {
+          "type": "string",
+          "enum": ["LOCAL", "CLOUD"],
+          "description": "Target storage destination"
+        },
+        "cloudSynced": {
+          "type": "boolean",
+          "description": "Whether metadata and thumbnail are synced to cloud"
+        },
+        "cloudVideoStored": {
+          "type": "boolean",
+          "description": "Whether chunked MP4 video stream is stored in Firestore cloud"
+        },
+        "chunkCount": {
+          "type": "integer",
+          "description": "Number of video chunks stored in subcollection (0..30)"
+        },
+        "localUri": {
+          "type": "string",
+          "description": "Optional local MediaStore content URI string"
+        },
+        "thumbnailBase64": {
+          "type": "string",
+          "description": "Optional compact JPEG thumbnail encoded in Base64"
+        },
+        "shareEnabled": {
+          "type": "boolean",
+          "description": "Whether public link sharing is currently active"
+        },
+        "shareId": {
+          "type": "string",
+          "description": "Optional share ID linking to shared_recordings"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "durationMs",
+        "fileSizeBytes",
+        "width",
+        "height",
+        "fps",
+        "audioMode",
+        "facecamEnabled",
+        "storageMode",
+        "cloudSynced",
+        "cloudVideoStored",
+        "chunkCount",
+        "shareEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserVideoChunk": {
+      "title": "UserVideoChunk",
+      "description": "Base64 encoded MP4 chunk stored under a user's cloud recording",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner UID"
+        },
+        "chunkIndex": {
+          "type": "integer",
+          "description": "Zero-based sequential chunk index"
+        },
+        "dataBase64": {
+          "type": "string",
+          "description": "Base64 encoded video chunk payload"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "chunkIndex", "dataBase64", "createdAt"]
+    },
+    "SharedRecording": {
+      "title": "SharedRecording",
+      "description": "Link-shareable recording record accessible to authenticated viewers by shareId",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the creator who shared the video"
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Public display name of the creator (no email PII)"
+        },
+        "recordingId": {
+          "type": "string",
+          "description": "Reference ID of the source recording"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the shared recording"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional notes shared with viewers"
+        },
+        "durationMs": {
+          "type": "integer",
+          "description": "Duration in milliseconds"
+        },
+        "width": {
+          "type": "integer",
+          "description": "Video width in pixels"
+        },
+        "height": {
+          "type": "integer",
+          "description": "Video height in pixels"
+        },
+        "fps": {
+          "type": "integer",
+          "description": "Video frame rate"
+        },
+        "audioMode": {
+          "type": "string",
+          "enum": ["STUDIO_MIC", "VOICE_ISOLATION", "MUTED"],
+          "description": "Audio capture mode"
+        },
+        "facecamEnabled": {
+          "type": "boolean",
+          "description": "Whether facecam bubble was recorded"
+        },
+        "cloudVideoStored": {
+          "type": "boolean",
+          "description": "Whether playable video chunks are available in cloud"
+        },
+        "chunkCount": {
+          "type": "integer",
+          "description": "Number of chunks in shared_recordings/{shareId}/chunks"
+        },
+        "thumbnailBase64": {
+          "type": "string",
+          "description": "Optional compact Base64 JPEG thumbnail"
+        },
+        "viewCount": {
+          "type": "integer",
+          "description": "Number of views on this shared link"
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the share link is currently active"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "ownerId",
+        "ownerName",
+        "recordingId",
+        "title",
+        "durationMs",
+        "width",
+        "height",
+        "fps",
+        "audioMode",
+        "facecamEnabled",
+        "cloudVideoStored",
+        "chunkCount",
+        "viewCount",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SharedVideoChunk": {
+      "title": "SharedVideoChunk",
+      "description": "Base64 encoded MP4 chunk accessible when parent shared recording is active",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner UID"
+        },
+        "chunkIndex": {
+          "type": "integer",
+          "description": "Zero-based sequential chunk index"
+        },
+        "dataBase64": {
+          "type": "string",
+          "description": "Base64 encoded video chunk payload"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["ownerId", "chunkIndex", "dataBase64", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User studio profile and default recorder preferences"
+    },
+    "/users/{userId}/recordings/{recordingId}": {
+      "schema": { "$ref": "#/entities/Recording" },
+      "description": "User's private screen recordings library"
+    },
+    "/users/{userId}/recordings/{recordingId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/UserVideoChunk" },
+      "description": "Cloud-stored video chunks for a user's recording"
+    },
+    "/shared_recordings/{shareId}": {
+      "schema": { "$ref": "#/entities/SharedRecording" },
+      "description": "Shareable screen recording links accessible by shareId"
+    },
+    "/shared_recordings/{shareId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/SharedVideoChunk" },
+      "description": "Playable video chunks for an active shared recording"
+    }
+  }
+}
